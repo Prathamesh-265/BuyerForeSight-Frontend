@@ -1,0 +1,1173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Directory</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #07080c;
+        --bg-2: #0d0f15;
+        --bg-3: #121520;
+        --bg-card: #0f1118;
+        --border: rgba(255, 255, 255, 0.06);
+        --border-h: rgba(255, 255, 255, 0.12);
+        --text-1: #eceef5;
+        --text-2: #7e849e;
+        --text-3: #454866;
+        --accent: #c9a96e;
+        --accent-soft: rgba(201, 169, 110, 0.1);
+        --accent-dim: rgba(201, 169, 110, 0.04);
+        --radius: 10px;
+        --radius-lg: 16px;
+        --shadow: 0 4px 32px rgba(0, 0, 0, 0.5);
+        --shadow-lg: 0 16px 56px rgba(0, 0, 0, 0.7);
+        --font-display: "Sora", system-ui, sans-serif;
+        --font-sans: "Inter", system-ui, sans-serif;
+        font-size: 15px;
+      }
+      html,
+      body,
+      #root {
+        height: 100%;
+      }
+      body {
+        font-family: var(--font-sans);
+        font-weight: 400;
+        background: var(--bg);
+        color: var(--text-1);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        min-height: 100vh;
+      }
+      .app {
+        min-height: 100vh;
+      }
+      .loading-screen,
+      .error-screen {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        color: var(--text-2);
+        font-family: var(--font-sans);
+      }
+      .loader-ring {
+        width: 40px;
+        height: 40px;
+        position: relative;
+      }
+      .loader-ring div {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 1.5px solid transparent;
+        border-top-color: var(--accent);
+        animation: spin 1.1s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+      }
+      .loader-ring div:nth-child(2) {
+        border-top-color: rgba(201, 169, 110, 0.35);
+        animation-delay: -0.4s;
+        width: 70%;
+        height: 70%;
+        top: 15%;
+        left: 15%;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes pageIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes rowIn {
+        from {
+          opacity: 0;
+          transform: translateX(-5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      @keyframes heroIn {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes cardIn {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 40px;
+      }
+      .dashboard-page {
+        animation: pageIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .detail-page {
+        animation: pageIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+        padding-bottom: 0;
+      }
+
+      .dashboard-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 32px 0 28px;
+        border-bottom: 1px solid var(--border);
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+      .header-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding-left: 22px;
+        border-left: 1px solid var(--border);
+      }
+      .dashboard-title {
+        font-family: var(--font-display);
+        font-size: 21px;
+        font-weight: 600;
+        color: var(--text-1);
+        letter-spacing: -0.01em;
+      }
+      .user-count-badge {
+        font-size: 10.5px;
+        font-weight: 500;
+        color: var(--accent);
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+      .search-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .search-icon {
+        position: absolute;
+        left: 14px;
+        font-size: 18px;
+        color: var(--text-3);
+        pointer-events: none;
+        line-height: 1;
+      }
+      .search-input {
+        background: var(--bg-3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 10px 42px 10px 42px;
+        font-family: var(--font-sans);
+        font-size: 14px;
+        color: var(--text-1);
+        width: 300px;
+        outline: none;
+        transition: all 0.2s ease;
+      }
+      .search-input::placeholder {
+        color: var(--text-3);
+      }
+      .search-input:focus {
+        border-color: var(--accent);
+        background: var(--bg-2);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+      .clear-btn {
+        position: absolute;
+        right: 12px;
+        background: none;
+        border: none;
+        color: var(--text-3);
+        cursor: pointer;
+        font-size: 12px;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.15s;
+      }
+      .clear-btn:hover {
+        background: var(--border);
+        color: var(--text-1);
+      }
+      .stats-bar {
+        display: flex;
+        gap: 12px;
+        padding: 20px 0;
+      }
+      .stat-chip {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 7px 16px;
+        animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+        transition:
+          border-color 0.2s,
+          transform 0.2s;
+      }
+      .stat-chip:nth-child(1) {
+        animation-delay: 0.05s;
+      }
+      .stat-chip:nth-child(2) {
+        animation-delay: 0.1s;
+      }
+      .stat-chip:nth-child(3) {
+        animation-delay: 0.15s;
+      }
+      .stat-chip:hover {
+        border-color: rgba(201, 169, 110, 0.2);
+        transform: translateY(-1px);
+      }
+      .stat-num {
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+      .stat-label {
+        font-size: 12px;
+        color: var(--text-3);
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+      }
+      .table-container {
+        flex: 1;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        margin-bottom: 24px;
+        animation: fadeUp 0.55s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .user-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .user-table thead tr {
+        background: var(--bg-3);
+        border-bottom: 1px solid var(--border);
+      }
+      .user-table th {
+        padding: 13px 20px;
+        font-family: var(--font-sans);
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-3);
+        text-align: left;
+        white-space: nowrap;
+      }
+      .th-sortable {
+        cursor: pointer;
+        user-select: none;
+        transition: color 0.15s;
+      }
+      .th-sortable:hover {
+        color: var(--text-2);
+      }
+      .th-sortable.active {
+        color: var(--accent);
+      }
+      .sort-icon {
+        margin-left: 6px;
+        font-size: 12px;
+      }
+      .sort-icon.neutral {
+        color: var(--text-3);
+      }
+      .sort-icon.active {
+        color: var(--accent);
+      }
+      .th-avatar {
+        width: 56px;
+      }
+      .th-action {
+        width: 48px;
+      }
+      .user-row {
+        cursor: pointer;
+        border-bottom: 1px solid var(--border);
+        animation: rowIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+        transition: background 0.18s;
+        position: relative;
+      }
+      .user-row::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(to bottom, var(--accent), transparent);
+        opacity: 0;
+        transition: opacity 0.22s;
+      }
+      .user-row:hover::before {
+        opacity: 1;
+      }
+      @keyframes rowIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .user-row:last-child {
+        border-bottom: none;
+      }
+      .user-row:hover {
+        background: rgba(201, 169, 110, 0.04);
+      }
+      .user-row:hover .row-arrow {
+        opacity: 1;
+        transform: translateX(4px);
+        color: var(--accent);
+      }
+      .user-row:hover .name-text {
+        color: var(--accent);
+      }
+      .user-table td {
+        padding: 16px 20px;
+        vertical-align: middle;
+      }
+      .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-sans);
+        font-weight: 600;
+        font-size: 11px;
+        color: #0a0a0a;
+        flex-shrink: 0;
+        letter-spacing: 0.02em;
+      }
+      .td-name {
+        min-width: 160px;
+      }
+      .name-text {
+        display: block;
+        font-weight: 500;
+        font-size: 13.5px;
+        color: var(--text-1);
+        letter-spacing: -0.01em;
+        transition: color 0.18s;
+      }
+      .username-text {
+        display: block;
+        font-size: 12px;
+        color: var(--text-3);
+        margin-top: 2px;
+      }
+      .email-link {
+        font-size: 13px;
+        color: var(--text-2);
+      }
+      .phone-text {
+        font-size: 13px;
+        color: var(--text-2);
+      }
+      .company-badge {
+        display: inline-block;
+        background: var(--bg-3);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 4px 10px;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--text-2);
+        white-space: nowrap;
+        letter-spacing: 0.01em;
+        transition:
+          border-color 0.18s,
+          color 0.18s;
+      }
+      .user-row:hover .company-badge {
+        border-color: rgba(201, 169, 110, 0.2);
+        color: var(--text-1);
+      }
+      .row-arrow {
+        font-size: 13px;
+        color: var(--text-3);
+        opacity: 0;
+        display: block;
+        text-align: center;
+        transition:
+          opacity 0.18s,
+          transform 0.18s,
+          color 0.18s;
+      }
+      .empty-row td {
+        padding: 64px 20px !important;
+      }
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        color: var(--text-3);
+      }
+      .empty-icon {
+        font-size: 40px;
+        opacity: 0.4;
+      }
+      .empty-state p {
+        font-size: 14px;
+      }
+      .empty-state strong {
+        color: var(--text-2);
+      }
+      .dashboard-footer {
+        padding: 20px 0;
+        text-align: center;
+        font-size: 10.5px;
+        font-weight: 500;
+        color: var(--text-3);
+        border-top: 1px solid var(--border);
+        margin-top: auto;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .detail-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 32px 0 28px;
+        border-bottom: 1px solid var(--border);
+      }
+      .back-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 9px 18px;
+        font-family: var(--font-sans);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-2);
+        cursor: pointer;
+        letter-spacing: 0.01em;
+        transition:
+          border-color 0.2s,
+          color 0.2s,
+          background 0.2s,
+          transform 0.2s;
+      }
+      .back-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: rgba(201, 169, 110, 0.04);
+        transform: translateX(-2px);
+      }
+      .back-arrow {
+        font-size: 15px;
+        transition: transform 0.2s;
+      }
+      .back-btn:hover .back-arrow {
+        transform: translateX(-2px);
+      }
+      .back-arrow {
+        font-size: 16px;
+      }
+      .detail-hero {
+        position: relative;
+        padding: 52px 0 44px;
+        overflow: hidden;
+        border-bottom: 1px solid var(--border);
+        animation: heroIn 0.5s 0.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .hero-content {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 32px;
+      }
+      .hero-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-sans);
+        font-size: 22px;
+        font-weight: 600;
+        color: #0a0a0a;
+        flex-shrink: 0;
+        box-shadow: var(--shadow);
+        letter-spacing: 0.02em;
+        animation: heroIn 0.55s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .hero-name {
+        font-family: var(--font-display);
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        color: var(--text-1);
+        line-height: 1;
+        animation: heroIn 0.55s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .hero-username {
+        font-size: 15px;
+        color: var(--text-3);
+        margin-top: 6px;
+      }
+      .hero-tags {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+        flex-wrap: wrap;
+        animation: heroIn 0.55s 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .hero-tag {
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--text-2);
+        letter-spacing: 0.02em;
+        transition:
+          border-color 0.18s,
+          color 0.18s;
+      }
+      .hero-tag:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        padding: 28px 0;
+        flex: 1;
+      }
+      .detail-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        transition:
+          border-color 0.22s,
+          transform 0.22s,
+          box-shadow 0.22s;
+        animation: cardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @keyframes cardIn {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .detail-card:nth-child(1) {
+        animation-delay: 0.05s;
+      }
+      .detail-card:nth-child(2) {
+        animation-delay: 0.12s;
+      }
+      .detail-card:nth-child(3) {
+        animation-delay: 0.19s;
+      }
+      .detail-card:hover {
+        border-color: rgba(201, 169, 110, 0.18);
+        transform: translateY(-3px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      }
+      .card-header {
+        padding: 17px 20px 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .card-title {
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.13em;
+        color: var(--text-3);
+      }
+      .card-accent-line {
+        flex: 1;
+        height: 1px;
+        border-radius: 1px;
+        opacity: 0.4;
+      }
+      .card-body {
+        padding: 8px 0;
+      }
+      .info-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 13px 20px;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.16s;
+      }
+      .info-row:last-child {
+        border-bottom: none;
+      }
+      .info-row:hover {
+        background: rgba(201, 169, 110, 0.025);
+      }
+      .info-icon {
+        font-size: 14px;
+        color: var(--text-3);
+        width: 18px;
+        text-align: center;
+        margin-top: 2px;
+        flex-shrink: 0;
+      }
+      .info-content {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+      .info-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-3);
+        font-weight: 600;
+      }
+      .info-value {
+        font-size: 13.5px;
+        font-weight: 400;
+        color: var(--text-1);
+        word-break: break-word;
+        line-height: 1.45;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border-h);
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--text-3);
+      }
+      @media (max-width: 900px) {
+        .page {
+          padding: 0 20px;
+        }
+        .cards-grid {
+          grid-template-columns: 1fr;
+        }
+        .search-input {
+          width: 220px;
+        }
+        .hero-name {
+          font-size: 26px;
+        }
+      }
+      @media (max-width: 640px) {
+        .dashboard-header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .search-input {
+          width: 100%;
+        }
+        .header-right {
+          width: 100%;
+        }
+        .search-wrapper {
+          width: 100%;
+        }
+        .hero-content {
+          flex-direction: column;
+          text-align: center;
+        }
+        .hero-tags {
+          justify-content: center;
+        }
+        .td-phone,
+        .th-phone {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel">
+      const { useState, useEffect, useMemo } = React;
+
+      const AVATAR_COLORS = [
+        "#FF6B6B",
+        "#4ECDC4",
+        "#45B7D1",
+        "#96CEB4",
+        "#FFEAA7",
+        "#DDA0DD",
+        "#98D8C8",
+        "#F7DC6F",
+        "#BB8FCE",
+        "#85C1E9",
+      ];
+      const getInitials = (name) =>
+        name
+          .split(" ")
+          .map((n) => n[0])
+          .join("")
+          .slice(0, 2)
+          .toUpperCase();
+      const getAvatarColor = (id) => AVATAR_COLORS[id % AVATAR_COLORS.length];
+
+      /* ─── Loading ─── */
+      function LoadingScreen() {
+        return (
+          <div className="loading-screen">
+            <div className="loader-ring">
+              <div />
+              <div />
+              <div />
+              <div />
+            </div>
+            <p>Fetching directory…</p>
+          </div>
+        );
+      }
+
+      /* ─── Logo ─── */
+      function Logo() {
+        return (
+          <div className="logo-mark">
+
+          </div>
+        );
+      }
+
+      /* ─── Dashboard ─── */
+      function Dashboard({ users, onUserClick }) {
+        const [search, setSearch] = useState("");
+        const [sortField, setSortField] = useState("name");
+        const [sortDir, setSortDir] = useState("asc");
+
+        const handleSort = (field) => {
+          if (sortField === field)
+            setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+          else {
+            setSortField(field);
+            setSortDir("asc");
+          }
+        };
+
+        const filtered = useMemo(() => {
+          const q = search.toLowerCase().trim();
+          return users.filter(
+            (u) =>
+              u.name.toLowerCase().includes(q) ||
+              u.email.toLowerCase().includes(q),
+          );
+        }, [users, search]);
+
+        const sorted = useMemo(() => {
+          return [...filtered].sort((a, b) => {
+            const av =
+              sortField === "name"
+                ? a.name.toLowerCase()
+                : a.company.name.toLowerCase();
+            const bv =
+              sortField === "name"
+                ? b.name.toLowerCase()
+                : b.company.name.toLowerCase();
+            return sortDir === "asc"
+              ? av.localeCompare(bv)
+              : bv.localeCompare(av);
+          });
+        }, [filtered, sortField, sortDir]);
+
+        const SortIcon = ({ field }) => {
+          if (sortField !== field)
+            return <span className="sort-icon neutral">⇅</span>;
+          return (
+            <span className="sort-icon active">
+              {sortDir === "asc" ? "↑" : "↓"}
+            </span>
+          );
+        };
+
+        return (
+          <div className="page dashboard-page">
+            <header className="dashboard-header">
+              <div className="header-left">
+                <Logo />
+                <div className="header-meta">
+                  <h1 className="dashboard-title">User Directory</h1>
+                  <span className="user-count-badge">
+                    {users.length} members
+                  </span>
+                </div>
+              </div>
+              <div className="header-right">
+                <div className="search-wrapper">
+                  <span className="search-icon">⌕</span>
+                  <input
+                    className="search-input"
+                    type="text"
+                    placeholder="Search by name or email…"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    autoComplete="off"
+                  />
+                  {search && (
+                    <button className="clear-btn" onClick={() => setSearch("")}>
+                      ✕
+                    </button>
+                  )}
+                </div>
+              </div>
+            </header>
+
+            <div className="stats-bar">
+              <div className="stat-chip">
+                <span className="stat-num">{sorted.length}</span>
+                <span className="stat-label">Results</span>
+              </div>
+              <div className="stat-chip">
+                <span className="stat-num">
+                  {[...new Set(users.map((u) => u.company.name))].length}
+                </span>
+                <span className="stat-label">Companies</span>
+              </div>
+              <div className="stat-chip">
+                <span className="stat-num">
+                  {[...new Set(users.map((u) => u.address.city))].length}
+                </span>
+                <span className="stat-label">Cities</span>
+              </div>
+            </div>
+
+            <div className="table-container">
+              <table className="user-table">
+                <thead>
+                  <tr>
+                    <th className="th-avatar"></th>
+                    <th
+                      className={`th-sortable ${sortField === "name" ? "active" : ""}`}
+                      onClick={() => handleSort("name")}
+                    >
+                      <span>Name</span>
+                      <SortIcon field="name" />
+                    </th>
+                    <th>Email</th>
+                    <th className="th-phone">Phone</th>
+                    <th
+                      className={`th-sortable ${sortField === "company" ? "active" : ""}`}
+                      onClick={() => handleSort("company")}
+                    >
+                      <span>Company</span>
+                      <SortIcon field="company" />
+                    </th>
+                    <th className="th-action"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sorted.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="empty-row">
+                        <div className="empty-state">
+                          <span className="empty-icon">◎</span>
+                          <p>
+                            No users found for "<strong>{search}</strong>"
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : (
+                    sorted.map((user, idx) => (
+                      <tr
+                        key={user.id}
+                        className="user-row"
+                        style={{ animationDelay: `${idx * 40}ms` }}
+                        onClick={() => onUserClick(user.id)}
+                      >
+                        <td>
+                          <div
+                            className="avatar"
+                            style={{ background: getAvatarColor(user.id) }}
+                          >
+                            {getInitials(user.name)}
+                          </div>
+                        </td>
+                        <td className="td-name">
+                          <span className="name-text">{user.name}</span>
+                          <span className="username-text">
+                            @{user.username}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="email-link">
+                            {user.email.toLowerCase()}
+                          </span>
+                        </td>
+                        <td className="td-phone">
+                          <span className="phone-text">
+                            {user.phone.split(" ")[0]}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="company-badge">
+                            {user.company.name}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="row-arrow">→</span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <footer className="dashboard-footer">
+              <span>
+                Frontend Assessment ·{" "}
+                {new Date().getFullYear()}
+              </span>
+            </footer>
+          </div>
+        );
+      }
+
+      /* ─── User Detail ─── */
+      function InfoRow({ icon, label, value }) {
+        return (
+          <div className="info-row">
+            <span className="info-icon">{icon}</span>
+            <div className="info-content">
+              <span className="info-label">{label}</span>
+              <span className="info-value">{value}</span>
+            </div>
+          </div>
+        );
+      }
+
+      function Card({ title, accentColor, children }) {
+        return (
+          <div className="detail-card">
+            <div className="card-header">
+              <span className="card-title">{title}</span>
+              <span
+                className="card-accent-line"
+                style={{ background: accentColor }}
+              ></span>
+            </div>
+            <div className="card-body">{children}</div>
+          </div>
+        );
+      }
+
+      function UserDetail({ user, onBack }) {
+        if (!user) return null;
+        const color = getAvatarColor(user.id);
+        return (
+          <div className="page detail-page">
+            <nav className="detail-nav">
+              <Logo />
+              <button className="back-btn" onClick={onBack}>
+                <span className="back-arrow">←</span>
+                <span>Back to Directory</span>
+              </button>
+            </nav>
+
+            <div className="detail-hero">
+              <div
+                className="hero-bg"
+                style={{
+                  background: `radial-gradient(ellipse 600px 300px at 20% 50%, ${color}18, transparent 70%)`,
+                }}
+              ></div>
+              <div className="hero-content">
+                <div className="hero-avatar" style={{ background: color }}>
+                  {getInitials(user.name)}
+                </div>
+                <div className="hero-info">
+                  <h1 className="hero-name">{user.name}</h1>
+                  <p className="hero-username">@{user.username}</p>
+                  <div className="hero-tags">
+                    <span className="hero-tag">{user.company.name}</span>
+                    <span className="hero-tag">{user.address.city}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="cards-grid">
+              <Card title="Contact" accentColor="#4ECDC4">
+                <InfoRow
+                  icon="✉"
+                  label="Email"
+                  value={user.email.toLowerCase()}
+                />
+                <InfoRow icon="☏" label="Phone" value={user.phone} />
+                <InfoRow icon="◈" label="Website" value={user.website} />
+              </Card>
+              <Card title="Location" accentColor="#45B7D1">
+                <InfoRow
+                  icon="⌂"
+                  label="Street"
+                  value={`${user.address.street}, ${user.address.suite}`}
+                />
+                <InfoRow
+                  icon="◉"
+                  label="City"
+                  value={`${user.address.city}, ${user.address.zipcode}`}
+                />
+                <InfoRow
+                  icon="⊕"
+                  label="Coordinates"
+                  value={`${parseFloat(user.address.geo.lat).toFixed(4)}, ${parseFloat(user.address.geo.lng).toFixed(4)}`}
+                />
+              </Card>
+              <Card title="Company" accentColor="#FF6B6B">
+                <InfoRow icon="▣" label="Name" value={user.company.name} />
+                <InfoRow
+                  icon="❝"
+                  label="Catchphrase"
+                  value={user.company.catchPhrase}
+                />
+                <InfoRow icon="◆" label="Business" value={user.company.bs} />
+              </Card>
+            </div>
+
+            <footer className="dashboard-footer">
+              <span>
+                Frontend Assessment ·{" "}
+                {new Date().getFullYear()}
+              </span>
+            </footer>
+          </div>
+        );
+      }
+
+      /* ─── App ─── */
+      function App() {
+        const [users, setUsers] = useState([]);
+        const [loading, setLoading] = useState(true);
+        const [selectedId, setSelectedId] = useState(null);
+
+        useEffect(() => {
+          fetch("https://jsonplaceholder.typicode.com/users")
+            .then((r) => r.json())
+            .then((d) => {
+              setUsers(d);
+              setLoading(false);
+            })
+            .catch(() => setLoading(false));
+        }, []);
+
+        if (loading) return <LoadingScreen />;
+
+        return (
+          <div className="app">
+            {selectedId === null ? (
+              <Dashboard
+                users={users}
+                onUserClick={(id) => setSelectedId(id)}
+              />
+            ) : (
+              <UserDetail
+                user={users.find((u) => u.id === selectedId)}
+                onBack={() => setSelectedId(null)}
+              />
+            )}
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>

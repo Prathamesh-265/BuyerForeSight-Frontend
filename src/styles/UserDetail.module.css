@@ -1,0 +1,18 @@
+.hero-info {
+  margin-left: 2rem;
+}
+.hero-avatar {
+  margin-left: 1.5rem;
+}
+.userDetail {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  padding: 1.5rem;
+}
+.input {
+  padding: 0.5rem;
+  margin-top: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
